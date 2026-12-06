@@ -1,0 +1,46 @@
+{
+  "name": "EduMan AI Project Kit",
+  "version": "1.0.0",
+  "created": "2026-12-05",
+  "purpose": "Planning and instruction package; not application source code",
+  "files": [
+    "README.md",
+    "docs/ARCHITECTURE-DECISIONS.md",
+    "docs/DESIGN-SYSTEM.md",
+    "docs/DEVELOPMENT-WORKFLOW.md",
+    "docs/ENGINEERING-STANDARDS.md",
+    "docs/PRODUCT-SCOPE.md",
+    "docs/SECURITY-BASELINE.md",
+    "docs/TESTING-AND-QA.md",
+    "instructions/AI-STUDIO-START-PROMPT.md",
+    "instructions/MASTER-INSTRUCTIONS.md",
+    "mcp/README.md",
+    "mcp/SECURITY-NOTES.md",
+    "mcp/chrome-devtools-mcp.example.json",
+    "mcp/playwright-mcp.example.json",
+    "references/AI-STUDIO-CAPABILITY-CHECK.md",
+    "references/UPSTREAM-SKILLS.md",
+    "skills/eduman-browser-qa/SKILL.md",
+    "skills/eduman-engineering/SKILL.md"
+  ],
+  "upstream_skill_sources": [
+    "emilkowalski/skills",
+    "dickwu/apple-design-skill",
+    "nextlevelbuilder/ui-ux-pro-max-skill",
+    "alexburlis/glassyui",
+    "mattpocock/skills",
+    "vercel-labs/skills",
+    "addyosmani/agent-skills",
+    "DietrichGebert/ponytail",
+    "Graphify-Labs/graphify",
+    "cloudflare/security-audit-skill",
+    "udaysharmadev/Gravitas",
+    "headroomlabs-ai/headroom"
+  ],
+  "mcp_templates": [
+    "mcp/playwright-mcp.example.json",
+    "mcp/chrome-devtools-mcp.example.json"
+  ],
+  "upstream_skills_dir": "skills/upstream/",
+  "upstream_skill_files_note": "Contents of skills/upstream/ are verbatim upstream files; see each SOURCE.txt for repo and commit."
+}

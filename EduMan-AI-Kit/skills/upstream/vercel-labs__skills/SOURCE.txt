@@ -1,0 +1,2 @@
+source: https://github.com/vercel-labs/skills
+commit: 71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862
