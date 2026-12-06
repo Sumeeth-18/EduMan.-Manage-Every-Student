@@ -1,0 +1,6 @@
+{
+  "name": "EduMan. — Manage Every Student",
+  "description": "Multi-institute Education Management Platform (ERP & LMS) for tutors, coaching centres, and educational organisations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

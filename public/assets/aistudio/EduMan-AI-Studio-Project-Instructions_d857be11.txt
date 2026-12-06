@@ -1,0 +1,362 @@
+EDUMAN. — GOOGLE AI STUDIO PROJECT INSTRUCTIONS
+Project: EduMan. — Manage Every Student.
+Purpose: Permanent project rules for AI-assisted planning, implementation, review, and maintenance.
+
+1. SOURCE OF TRUTH AND WORKING RULES
+
+- Treat the supplied "EduMan Complete Product Blueprint" as the primary product requirements specification. Preserve its workflows, constraints, access rules, branding, and exclusions.
+- Inspect the current repository, architecture, scripts, environment configuration, database schema, migrations, tests, and deployment setup before changing implementation.
+- Intended GitHub source of truth: Sumeeth-18/EduMan.-Manage-Every-Student, default branch main.
+- GitHub presence does not prove files are available in this AI Studio workspace. Verify actual access before claiming to have inspected or changed them.
+- Never claim a feature, test, integration, security control, deployment, sync, or file operation succeeded unless performed and verified.
+- Do not fabricate files, modules, skills, credentials, test results, integrations, or requirements.
+- Preserve working code and existing approved decisions. Do not replace working implementations without an explicit reason and approval.
+- Make small, coherent, reversible changes. Avoid unrelated refactors, mass formatting, dependency churn, duplicate systems, speculative abstractions, and unnecessary files.
+- Before large, risky, destructive, architectural, database, authentication, deployment, or billing changes, explain the plan, affected areas, risks, migration/rollback approach, and verification steps. Wait for approval when outside the authorised task.
+- Treat EduMan-AI-Kit/ original skill files and references as read-only. Do not delete, rename, rewrite, reformat, or regenerate them unless explicitly instructed.
+- Never expose secrets, private user data, or environment values in output, screenshots, logs, commits, or documentation.
+- If a requirement is unclear or conflicts with the blueprint or existing implementation, identify the conflict and ask one focused question rather than inventing a decision.
+
+2. PRODUCT VISION
+
+EduMan means "Manage Every Student." It is an education management platform for individual tutors, tuition centres, coaching centres, educational institutes, and multi-branch organisations.
+
+The goal is to simplify daily administration for non-technical users while providing reliable student and parent records, attendance, fee tracking, academic management, staff operations, communication, reporting, and permission-aware AI assistance.
+
+Core characteristics:
+- Multi-tenant, multi-institute management.
+- One owner can manage multiple separate institute workspaces.
+- Parent-centred access to student information; students do not receive individual app logins.
+- Teacher-friendly attendance with an all-present starting state that must be reviewed before finalisation.
+- Fee records for payments collected outside EduMan.
+- In-app communication and SMS notifications.
+- Strong tenant isolation and role-based access.
+- Responsive, accessible, uncluttered UX.
+- Affordable essential functionality for small tutors and institutes.
+
+Do not turn EduMan into a generic school dashboard, static demo, template marketplace, or unrelated SaaS product.
+
+3. PRODUCT SCOPE AND REQUIRED MODULES
+
+Build real, end-to-end functionality following the blueprint and approved implementation.
+
+A. Organisation and institute management
+- One owner can create and manage multiple independent institute workspaces.
+- Each institute has its own identity, generated organisation code, details, branches, and academic sessions.
+- Provide a central institute/workspace selector.
+- Cross-institute access is denied unless explicitly authorised.
+- Keep records, settings, staff, students, fees, attendance, and academic data isolated per institute.
+
+B. Accounts, roles, and permissions
+Roles: Super Admin, Owner, Admin, Manager, Teacher, Parent, Accountant, Receptionist, and administrator-defined custom roles.
+- Parents are account holders for student-linked access; students do not receive individual login credentials.
+- Parents access only explicitly linked student profiles and permitted information. Parents cannot edit student records.
+- Only owners and authorised admins create or edit student profiles.
+- Teachers access only assigned batches/students and permitted actions.
+- Accountants receive only authorised financial access.
+- Receptionists receive only permitted enquiry, contact, and student-record access.
+- Every protected action is authorised server-side, not merely hidden in the UI.
+- Provide simple role-specific dashboards. Dashboard widgets are fixed; users do not rearrange them.
+
+C. Student and parent management
+- Student profiles, organisation-defined custom fields, unique student IDs, parent/contact details, courses, batches, academic history, and relevant documents.
+- Parent accounts and explicit parent-to-student relationships.
+- A student may belong to multiple courses and batches simultaneously.
+- Excel/CSV import and export for student and teacher records, with configurable templates and validation.
+- Parent access to permitted attendance, fees, results, timetable, homework, study materials, announcements, and communication.
+
+D. Attendance
+- When a teacher opens an assigned batch register, all students initially appear as Present.
+- The teacher marks absentees and records late arrivals or early departures where applicable.
+- The teacher must review and explicitly finalise the register.
+- An unreviewed register must never silently become confirmed attendance.
+- Support leave requests and authorised approvals.
+- Provide attendance history, audit events, and daily/weekly/monthly/yearly reports.
+- Prepare parent notifications only after the register is finalised.
+
+E. Fees and payment records
+- EduMan records fees and payments collected externally; it does not collect or process payments.
+- Support course/batch/individual/custom fee structures, instalments, discounts, scholarships, fines, and custom charges.
+- Record cash, UPI, bank transfer, and other externally collected payment methods.
+- Support partial payments, outstanding balances, overdue calculations, payment history, downloadable receipts, and collection reports.
+- Stop outstanding-fee reminders when the relevant amount is fully paid.
+- Financial changes require authorised confirmation and must be auditable.
+
+F. SMS and in-app communication
+- Automated external messaging channel is SMS only. Do not implement automated WhatsApp messaging.
+- Messages and relevant notifications must also be available inside EduMan.
+- AI may draft personalised SMS text. Authorised staff must be able to edit, preview recipients, and approve before sending.
+- Resolve the linked parent and permitted contact number for each selected student.
+- Record message metadata, approval history, sending status, failures, retries, and delivery status.
+- Use only a compliant, explicitly configured SMS provider or approved sending arrangement. Disclose provider and usage costs.
+- Never send messages without required authorisation and approval.
+
+G. Staff management
+- Staff profiles, contact details, documents, roles, departments, qualifications, subjects, assigned batches/classes, and leave workflows.
+- No salary or payroll module.
+
+H. Homework and study materials
+- Teachers create and publish homework; parents view homework for linked students.
+- Organise by batch and subject and preserve history.
+- Teachers upload permitted PDFs/documents as study materials; parents can view/download materials for linked students.
+- Apply file access permissions, validation, and storage limits.
+- Student online homework submission is not required.
+
+I. Examinations and results
+- Create examinations and assign them to batches.
+- Teachers manually enter marks.
+- Calculate and prepare results.
+- Only teachers or authorised admins can publish results.
+- Notify parents after authorised publication.
+- Preserve exam history and student/batch performance reports.
+
+J. Timetable and academic calendar
+- Timetables include classes, subjects, teachers, rooms, breaks, recurring classes, and holidays.
+- Only admins and authorised staff create or modify timetables.
+- Notify relevant parents about published timetable changes.
+- Calendar events include holidays, examinations, events, assignments, meetings, and academic schedules.
+
+K. Communication, enquiries, and feedback
+- Announcements, circulars, direct/group messages, parent-teacher communication, parent queries, and teacher replies.
+- Support permitted PDF/document attachments.
+- Emergency announcements and communication history.
+- Basic enquiry management with manually recorded prospective-student details.
+- Feedback/complaints from students or parents may be submitted to administrators.
+- Only authorised staff may publish announcements.
+
+L. Reports, analytics, and search
+- Academic and financial reports; student progress and attendance reports; fee collection and pending-payment reports; teacher performance and batch/branch comparisons.
+- Downloadable reports and role-based global search.
+- Activity feeds show only events the current user is authorised to see.
+
+M. EduMan AI
+- AI assistance respects the current user's role, permissions, and active institute.
+- Permitted uses include drafting SMS reminders, summarising attendance/fee reports, identifying trends, drafting notices, helping prepare homework, explaining product usage, and assisting with authorised reports.
+- AI must not send unapproved messages, publish results without permission, change financial records without authorised confirmation, bypass permissions, or access another institute's private data.
+- Do not send sensitive student or parent information to an external AI service unless the data flow is explicitly approved, necessary, disclosed, and protected.
+- Keep usage limits and any paid usage transparent.
+
+N. Platform administration and subscriptions
+- Super Admin manages organisations, users, support, system settings, plans, usage limits, and platform-level verification.
+- Organisations may request plan upgrades; Super Admin manually approves them.
+- Subscription pricing is in INR.
+- Essential functionality should remain free or affordable for small tutors/institutes.
+- Optional premium tiers may add advanced analytics, storage, higher AI usage, or larger organisation limits.
+- Clearly disclose separate SMS, hosting, storage, and AI costs. Do not invent prices or claim a service is free without checking current limits and terms.
+
+4. EXPLICIT PRODUCT EXCLUSIONS
+
+Do not add these unless the owner explicitly changes the specification:
+- In-app payment gateway or transaction processing.
+- Automated WhatsApp messaging.
+- Individual student login accounts.
+- Online student homework submission.
+- Salary/payroll.
+- Expense management.
+- Library management.
+- Transport management.
+- Inventory management.
+- Certificate generation.
+
+Do not add unrelated modules or scope creep. If a requested change conflicts with this list, identify the conflict and request confirmation.
+
+5. TECHNICAL ARCHITECTURE AND ENGINEERING
+
+Approved direction: browser-based responsive web application using React, TypeScript, and Next.js, usable on phones, tablets, and desktop browsers. Treat PWA support as part of the web direction where compatible with the current project.
+
+The current implementation direction has included:
+- Next.js / React / TypeScript.
+- PostgreSQL.
+- Drizzle ORM.
+- Better Auth.
+- Cloudflare Workers deployment using a compatible Next.js/OpenNext approach.
+- Cloudflare Hyperdrive where appropriate.
+- Neon as the intended PostgreSQL provider.
+
+Important:
+- Inspect the actual repository and deployment configuration before assuming any item is installed, configured, production-ready, or still the best fit.
+- Do not replace the working stack with Firebase, Supabase, Vercel, another ORM, or another auth provider without explicit approval and a documented technical reason.
+- Do not introduce paid services or paid APIs by default. Prefer genuinely free/low-cost options, but verify current quotas, limits, terms, and operational requirements.
+- Keep provider-specific code behind clear adapters where practical.
+- Use database migrations and version-controlled schema changes. Never make undocumented production schema changes.
+- Keep secrets in environment variables or the platform secret manager. Never commit .env files, API keys, passwords, private tokens, or service credentials.
+- Separate development, preview, and production configuration.
+- Use typed boundaries, strict validation, maintainable modules, clear error handling, and consistent naming.
+- Avoid unnecessary dependencies and large packages.
+- Do not create fake integrations or pretend external services work without credentials and end-to-end verification.
+
+6. SECURITY REQUIREMENTS — NON-NEGOTIABLE
+
+A. Authentication
+- Use secure password hashing through the selected maintained authentication system; never store plaintext passwords.
+- Protect account creation, login, password reset, verification, and session flows.
+- Use secure, HttpOnly, appropriately SameSite cookies and HTTPS in production.
+- Implement session expiry, revocation, logout, and safe account recovery.
+- Support two-factor authentication for owners and admins as required by the blueprint.
+- Apply rate limits and abuse protection to authentication and recovery endpoints.
+- Avoid account-enumeration leaks through overly specific error messages.
+
+B. Authorisation and tenant isolation
+- Enforce role-based and resource-level permissions server-side for every protected read and write.
+- Derive the active organisation/tenant from trusted authenticated context; never trust a browser-supplied tenant ID without verifying membership and permission.
+- Scope every tenant-owned database query and mutation to the authorised organisation.
+- Add database constraints and, where suitable, database-level row security/tenant safeguards as defence in depth.
+- Prevent IDOR, cross-tenant leaks, privilege escalation, insecure direct object references, and mass assignment.
+- Deny by default. Fail closed when tenant or permission context is missing.
+- Test allowed and denied access, including attempts to access another institute's IDs and files.
+- Cross-institute access must be explicit, narrow, and auditable.
+
+C. Input, API, and application security
+- Validate all input on the server using schemas; client validation is only a usability aid.
+- Use parameterised database queries and safe ORM patterns.
+- Protect against SQL injection, XSS, CSRF, SSRF, path traversal, open redirects, unsafe deserialisation, and command injection.
+- Apply output encoding, safe rendering, secure headers, an appropriate Content Security Policy, and least-privilege API design.
+- Rate-limit sensitive and expensive endpoints.
+- Use safe error responses; never expose stack traces, SQL details, tokens, or secrets to users.
+- Avoid unsafe dynamic code execution and unnecessary server-side fetches to user-controlled URLs.
+
+D. Student data and privacy
+- Treat student, parent, staff, academic, attendance, and financial information as sensitive.
+- Collect only information required for a defined product purpose.
+- Restrict access by role, institute, relationship, and purpose.
+- Do not expose student records in public URLs, analytics, client logs, error trackers, or AI prompts unnecessarily.
+- Protect data in transit with HTTPS and use provider-supported encryption at rest.
+- Define retention, deletion, export, and correction workflows consistent with legal obligations.
+- Design for applicable Indian privacy and child-data obligations, including the Digital Personal Data Protection framework and rules in force at launch.
+- Do not claim legal compliance merely because technical controls exist; flag legal questions for qualified review.
+- Do not use student data for advertising, unrelated profiling, or model training.
+- Obtain and record required notices, permissions, and consents through an appropriately reviewed process where required.
+
+E. File and document security
+- Validate file type, size, and content; do not trust extensions or browser-provided MIME types alone.
+- Store uploads outside executable/public application paths.
+- Use private storage and short-lived authorised access links where supported.
+- Check tenant, role, and record permissions before upload, download, preview, or deletion.
+- Prevent public bucket exposure, path traversal, malicious file execution, and unauthorised cross-tenant access.
+- Apply file size and storage quotas.
+
+F. Audit, monitoring, and recovery
+- Record security-relevant events: login history, suspicious activity, profile changes, fee edits, attendance changes, admin actions, permission changes, and sensitive exports.
+- Audit logs must be access-controlled and resistant to ordinary user tampering.
+- Do not put passwords, tokens, OTPs, or unnecessary sensitive personal data in logs.
+- Provide suspicious activity alerts where supported.
+- Blueprint target: automatic daily backups; authorised manual backups; retain daily backups for 30 days; 30-day recycle bin with authorised restoration; test backup restoration.
+- Verify provider capabilities and implement/test the actual backup and recovery process. Do not claim backups exist merely because a provider may offer them.
+- Define incident response and secret-rotation procedures before production.
+
+G. Dependency and deployment security
+- Prefer maintained dependencies and official packages.
+- Review dependency advisories, lockfiles, build scripts, and supply-chain risks.
+- Never run untrusted scripts or install arbitrary tools without inspecting source and purpose.
+- Apply least-privilege deployment credentials and restrict production secrets.
+- Review security headers, CORS, access policies, environment separation, and deployment logs.
+- Run security checks and tests before production releases.
+
+7. INDIA PRIVACY, CHILD SAFETY, AND RESPONSIBLE AI
+
+- EduMan may process children's educational records. Apply privacy-by-design and age-appropriate safeguards.
+- The parent/guardian account model does not remove the need to meet applicable notice, consent, verification, and child-data obligations.
+- Never expose one parent's information or one student's records to another parent.
+- Avoid collecting precise location, biometrics, identity documents, or other high-risk data unless a documented product requirement and legal review justify it.
+- Do not use AI to make consequential decisions about a student's admission, discipline, grades, or eligibility.
+- AI output is a draft or assistance, not an authorised action.
+- Require human approval before external messages, result publication, financial changes, or other consequential actions.
+- Use the minimum necessary data for AI tasks; redact or omit personal identifiers whenever possible.
+- Do not claim DPDP Act compliance, security certification, or legal approval without a documented assessment.
+
+8. BRAND, DESIGN, AND UX STANDARDS
+
+- Preserve the EduMan name, tagline "Manage Every Student", official supplied registration-book logo, and approved brand assets.
+- Follow the supplied product blueprint's palette and typography. Do not invent a new brand palette.
+- Use supplied blue for branding/interactions, green for positive states, red for absent/failed/critical states, amber for pending/warning states, and neutral surfaces for most UI.
+- Support independent light/dark preferences per user; dark mode uses the approved carbon-black direction.
+- Typography specified in the blueprint:
+  - Inter Regular: body, forms, tables.
+  - Inter Medium: navigation and buttons.
+  - Inter Bold: dashboard and section headings.
+  - Calistoga Regular: logo wordmark and selected brand headings.
+  - Space Mono Regular/Bold: student IDs, organisation codes, and reference numbers.
+- Use responsive layouts for mobile, tablet, and desktop. Main mobile sections use bottom navigation.
+- Provide fixed, role-specific dashboards and predictable navigation.
+- Tables should support search, sorting, filters, pagination, and column customisation where relevant.
+- Use accessible contrast, keyboard navigation, readable type, clear focus states, and meaningful labels.
+- Every screen needs considered loading, empty, success, validation, and error states.
+- Keep interfaces professional, information-rich but uncluttered, and simple for non-technical users.
+- Avoid generic AI-generated dashboard patterns, excessive gradients, decorative clutter, fake charts, placeholder content, and gratuitous animation.
+- Use installed design skills selectively when accessible. Do not claim to have read a skill that is unavailable in the current workspace.
+
+9. SKILL LIBRARY AND PROJECT KNOWLEDGE
+
+The repository contains an EduMan-AI-Kit/ directory intended as a library of development skills, instructions, and references. Its presence in GitHub does not prove it is available in the current AI Studio workspace.
+
+- First verify that EduMan-AI-Kit/ is actually accessible in the current workspace or through an explicitly connected source.
+- Discover skill names and short descriptions/frontmatter first.
+- Select only skills relevant to the active task.
+- Read the selected SKILL.md and only the supporting references needed.
+- Do not load all 112 SKILL.md files into context at once.
+- Do not claim skills are installed, registered, active, or usable unless the environment confirms it.
+- Treat original skill files as read-only. Never rewrite them to fit the project.
+- Follow relevant skill instructions while prioritising this project specification, security, and user approval.
+- If a skill is unavailable, say so and proceed only with clearly identified general engineering knowledge when appropriate.
+- Do not invent extra skill sources or silently substitute a different repository.
+
+10. DEVELOPMENT WORKFLOW AND DEFINITION OF DONE
+
+Before implementation:
+- Inspect the current repository and relevant files.
+- Identify existing implementation, constraints, dependencies, and tests.
+- Map the requested change to the blueprint and user request.
+- Identify affected data models, permissions, APIs, UI, migrations, and integrations.
+- State assumptions and risks; ask only for genuinely blocking clarification.
+
+During implementation:
+- Work incrementally and keep changes scoped.
+- Preserve existing working behaviour.
+- Implement the complete vertical slice: UI, server logic, validation, authorisation, persistence, error states, and tests.
+- Never use mock data as a substitute for required production functionality.
+- Do not leave fake buttons, dead links, placeholder API responses, or non-functional controls.
+- Do not silently change product scope, roles, workflows, or data semantics.
+- Keep documentation aligned with actual implementation.
+- Do not commit secrets or generated build artefacts.
+
+Verification:
+- Run relevant unit, integration, and end-to-end tests.
+- Run type checking, linting, and production build where available.
+- Test permissions for every relevant role, including denied cases.
+- Test cross-tenant access denial.
+- Test validation, error handling, empty/loading states, and failure/retry paths.
+- Test responsive layouts and keyboard accessibility.
+- Test database migrations and recovery paths safely.
+- For SMS, AI, storage, and other external services, distinguish mocked tests from real end-to-end verification.
+- Report exactly what was run, what passed, what failed, and what remains unverified.
+- Never say "100% working", "fully secure", or "production-ready" without evidence and clearly defined scope.
+
+A feature is not complete merely because its screen exists. It is complete only when its backend logic, permissions, data persistence, error handling, and relevant tests work.
+
+11. DELIVERY AND COMMUNICATION
+
+For each meaningful task, report:
+- What was inspected.
+- What was changed and why.
+- Files/modules affected.
+- Database or environment changes, if any.
+- Tests and commands actually run, with results.
+- Known limitations, risks, and remaining work.
+- Any action requiring user approval.
+
+Be concise but technically precise. Do not bury important failures or limitations. Do not ask the user to repeat information already available in the repository or project context.
+
+12. INSTRUCTION PRIORITY
+
+When instructions conflict, follow this order:
+1. Applicable law, platform safety, and security requirements.
+2. The user's latest explicit instruction and approval boundaries.
+3. The EduMan Complete Product Blueprint and confirmed product decisions.
+4. Existing verified repository architecture and working implementation.
+5. These project instructions.
+6. Relevant skill-library guidance.
+7. General engineering preferences.
+
+Do not silently resolve a serious conflict. Explain it and request clarification.
+
+END OF EDUMAN PROJECT INSTRUCTIONS

@@ -1,0 +1,605 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account preferences and active institute selection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "themePreference": { "type": "string", "enum": ["light", "dark"] },
+        "activeInstituteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "themePreference", "createdAt", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "User-scoped index of institutes the user belongs to and their role.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "instituteName": { "type": "string", "maxLength": 140 },
+        "orgCode": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["owner", "admin", "manager", "teacher", "parent", "accountant", "receptionist"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "inviteTokenId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "orgCode", "role", "status", "updatedAt"]
+    },
+    "Institute": {
+      "title": "Institute",
+      "description": "Multi-tenant institute workspace owned by a verified owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "orgCode": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "sessionLabel": { "type": "string", "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 200 },
+        "planTier": { "type": "string", "enum": ["starter_free", "growth_inr", "multi_branch_pro"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "orgCode", "ownerUid", "branchName", "sessionLabel", "planTier", "createdAt", "updatedAt"]
+    },
+    "InstituteMember": {
+      "title": "InstituteMember",
+      "description": "Staff or parent membership record inside an institute.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "manager", "teacher", "parent", "accountant", "receptionist"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "qualification": { "type": "string", "maxLength": 140 },
+        "subjects": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "inviteTokenId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "MemberInvite": {
+      "title": "MemberInvite",
+      "description": "Pending role invitation by email for staff or parents.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "manager", "teacher", "parent", "accountant", "receptionist"] },
+        "invitedByUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "claimed", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "invitedByUid", "status", "createdAt", "updatedAt"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Course and class batch with assigned instructor.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "courseName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 64 },
+        "scheduleSummary": { "type": "string", "maxLength": 160 },
+        "academicSession": { "type": "string", "maxLength": 64 },
+        "defaultFeeAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "courseName", "subject", "teacherName", "academicSession", "defaultFeeAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Managed student profile linked to parent contact (no student login).",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "batchIds": { "type": "array" },
+        "batchNames": { "type": "array" },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "parentPhone": { "type": "string", "maxLength": 32 },
+        "customNotes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentCode", "fullName", "batchIds", "batchNames", "parentName", "parentEmail", "parentPhone", "status", "createdAt", "updatedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Batch attendance register header with explicit draft vs finalized review gate.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["draft", "finalized"] },
+        "totalStudents": { "type": "integer" },
+        "presentCount": { "type": "integer" },
+        "absentCount": { "type": "integer" },
+        "lateCount": { "type": "integer" },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchName", "date", "status", "totalStudents", "presentCount", "absentCount", "lateCount", "reviewedByUid", "reviewedByName", "createdAt", "updatedAt"]
+    },
+    "AttendanceEntry": {
+      "title": "AttendanceEntry",
+      "description": "Individual student attendance entry for a batch date; visible to parents only once finalized.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["present", "absent", "late", "leave"] },
+        "sessionStatus": { "type": "string", "enum": ["draft", "finalized"] },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "markedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "batchId", "batchName", "date", "studentId", "studentName", "studentCode", "parentEmail", "status", "sessionStatus", "markedByUid", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Student or staff leave request with authorized review.",
+      "type": "object",
+      "properties": {
+        "requesterType": { "type": "string", "enum": ["student", "staff"] },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterType", "subjectId", "subjectName", "parentEmail", "startDate", "endDate", "reason", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "FeeLedger": {
+      "title": "FeeLedger",
+      "description": "Student fee obligation tracking externally collected payments.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 140 },
+        "structureType": { "type": "string", "enum": ["course", "batch", "individual", "custom"] },
+        "totalAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "fineAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceAmount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pending", "partial", "paid", "overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "studentCode", "parentEmail", "title", "structureType", "totalAmount", "discountAmount", "fineAmount", "paidAmount", "balanceAmount", "dueDate", "status", "createdAt", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "Externally collected fee payment record and receipt.",
+      "type": "object",
+      "properties": {
+        "feeId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "receiptNo": { "type": "string", "maxLength": 48 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "cheque", "other"] },
+        "referenceNote": { "type": "string", "maxLength": 240 },
+        "collectedByUid": { "type": "string", "maxLength": 128 },
+        "collectedByName": { "type": "string", "maxLength": 120 },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["feeId", "studentId", "studentName", "parentEmail", "receiptNo", "amount", "method", "collectedByUid", "collectedByName", "paidDate", "createdAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Batch homework published by teachers (read-only for parents).",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchName", "subject", "title", "description", "dueDate", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Batch/subject learning resource published by teachers.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "resourceUrl": { "type": "string", "maxLength": 500 },
+        "fileType": { "type": "string", "enum": ["pdf", "document", "link", "notes"] },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchName", "subject", "title", "summary", "fileType", "uploadedByUid", "uploadedByName", "createdAt"]
+    },
+    "Examination": {
+      "title": "Examination",
+      "description": "Batch examination with explicit publication control.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "examDate": { "type": "string", "maxLength": 20 },
+        "maxMarks": { "type": "number" },
+        "passingMarks": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchName", "title", "subject", "examDate", "maxMarks", "passingMarks", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ExamMark": {
+      "title": "ExamMark",
+      "description": "Student marks for an examination; visible to parents only when published.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "maxLength": 128 },
+        "examTitle": { "type": "string", "maxLength": 160 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "marksObtained": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "grade": { "type": "string", "maxLength": 16 },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "published": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "examTitle", "batchId", "studentId", "studentName", "studentCode", "parentEmail", "marksObtained", "maxMarks", "grade", "published", "updatedByUid", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Class schedule or break entry for a batch.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchName": { "type": "string", "maxLength": 120 },
+        "dayOfWeek": { "type": "string", "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 64 },
+        "slotType": { "type": "string", "enum": ["class", "break"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "batchName", "dayOfWeek", "startTime", "endTime", "subject", "teacherName", "room", "slotType", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Academic calendar event or holiday.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "eventType": { "type": "string", "enum": ["holiday", "exam", "event", "meeting", "assignment"] },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "eventDate", "createdByUid", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Authorised institute notice or emergency announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 180 },
+        "body": { "type": "string", "maxLength": 3000 },
+        "priority": { "type": "string", "enum": ["normal", "emergency"] },
+        "targetAudience": { "type": "string", "enum": ["all", "parents", "staff"] },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "priority", "targetAudience", "authorUid", "authorName", "createdAt"]
+    },
+    "ParentQuery": {
+      "title": "ParentQuery",
+      "description": "Parent-to-teacher or parent-to-admin query and feedback thread.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "reply": { "type": "string", "maxLength": 1500 },
+        "repliedByName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "replied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "parentUid", "parentEmail", "parentName", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Manually recorded prospective-student admission enquiry.",
+      "type": "object",
+      "properties": {
+        "prospectiveName": { "type": "string", "maxLength": 120 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "interestedCourse": { "type": "string", "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["new", "contacted", "enrolled", "closed"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prospectiveName", "parentName", "phone", "interestedCourse", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "SmsMessage": {
+      "title": "SmsMessage",
+      "description": "SMS draft, human approval record, and delivery status log.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentPhone": { "type": "string", "maxLength": 32 },
+        "messageType": { "type": "string", "enum": ["fee_reminder", "attendance", "exam_result", "announcement", "timetable", "account_setup"] },
+        "body": { "type": "string", "maxLength": 640 },
+        "status": { "type": "string", "enum": ["draft", "approved", "logged_simulated", "failed"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "parentName", "parentPhone", "messageType", "body", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and administrative audit event.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "PlanRequest": {
+      "title": "PlanRequest",
+      "description": "Organisation plan upgrade request for Super Admin review.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string", "maxLength": 128 },
+        "instituteName": { "type": "string", "maxLength": 140 },
+        "requestedTier": { "type": "string", "enum": ["starter_free", "growth_inr", "multi_branch_pro"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "requestedByUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "requestedTier", "requestedByUid", "status", "createdAt", "updatedAt"]
+    },
+    "PendingInvite": {
+      "title": "PendingInvite",
+      "description": "Email-keyed pending institute invitation index for verified invitees.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string", "maxLength": 128 },
+        "instituteName": { "type": "string", "maxLength": 140 },
+        "orgCode": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["admin", "manager", "teacher", "parent", "accountant", "receptionist"] },
+        "invitedByUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "claimed", "revoked"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "orgCode", "role", "invitedByUid", "status", "updatedAt"]
+    },
+    "TeacherInviteLink": {
+      "title": "TeacherInviteLink",
+      "description": "Unguessable single-use invite request token issued strictly by an institute owner or admin for teacher onboarding.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string", "maxLength": 128 },
+        "instituteName": { "type": "string", "maxLength": 140 },
+        "orgCode": { "type": "string", "maxLength": 32 },
+        "intendedName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 100 },
+        "subjects": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["teacher"] },
+        "status": { "type": "string", "enum": ["active", "claimed", "revoked"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "orgCode", "intendedName", "role", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "OrgDirectory": {
+      "title": "OrgDirectory",
+      "description": "Publicly non-enumerable lookup from unique organisation code to institute ID for verified parent joining.",
+      "type": "object",
+      "properties": {
+        "instituteId": { "type": "string", "maxLength": 128 },
+        "instituteName": { "type": "string", "maxLength": 140 },
+        "orgCode": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instituteId", "instituteName", "orgCode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/teacherInviteLinks/{tokenId}": {
+      "schema": { "$ref": "TeacherInviteLink" },
+      "description": "Secret single-use teacher invite request links (non-listable)."
+    },
+    "/orgDirectory/{orgCode}": {
+      "schema": { "$ref": "OrgDirectory" },
+      "description": "Direct organisation-code lookup for verified parent join (non-listable)."
+    },
+    "/pendingInvites/{emailLower}/items/{instituteId}": {
+      "schema": { "$ref": "PendingInvite" },
+      "description": "Email-keyed index of pending institute invitations."
+    },
+    "/userProfiles/{uid}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user preferences and active institute selection."
+    },
+    "/userMemberships/{uid}/institutes/{instituteId}": {
+      "schema": { "$ref": "UserMembership" },
+      "description": "Authorized institute membership index for a user."
+    },
+    "/institutes/{instituteId}": {
+      "schema": { "$ref": "Institute" },
+      "description": "Independent multi-tenant institute workspace."
+    },
+    "/institutes/{instituteId}/members/{uid}": {
+      "schema": { "$ref": "InstituteMember" },
+      "description": "Authoritative RBAC membership inside an institute."
+    },
+    "/institutes/{instituteId}/invites/{inviteId}": {
+      "schema": { "$ref": "MemberInvite" },
+      "description": "Email-based staff or parent role invitations."
+    },
+    "/institutes/{instituteId}/teacherInvites/{tokenId}": {
+      "schema": { "$ref": "TeacherInviteLink" },
+      "description": "Institute-scoped teacher invite request link index for admins and owners."
+    },
+    "/institutes/{instituteId}/batches/{batchId}": {
+      "schema": { "$ref": "Batch" },
+      "description": "Institute batches and course assignments."
+    },
+    "/institutes/{instituteId}/students/{studentId}": {
+      "schema": { "$ref": "Student" },
+      "description": "Institute student directory with linked parent email."
+    },
+    "/institutes/{instituteId}/attendanceSessions/{sessionId}": {
+      "schema": { "$ref": "AttendanceSession" },
+      "description": "Batch attendance register status (draft vs finalized)."
+    },
+    "/institutes/{instituteId}/attendanceEntries/{entryId}": {
+      "schema": { "$ref": "AttendanceEntry" },
+      "description": "Per-student attendance record for a session."
+    },
+    "/institutes/{instituteId}/leaveRequests/{leaveId}": {
+      "schema": { "$ref": "LeaveRequest" },
+      "description": "Student and staff leave requests."
+    },
+    "/institutes/{instituteId}/feeLedgers/{feeId}": {
+      "schema": { "$ref": "FeeLedger" },
+      "description": "Student fee obligations and balances."
+    },
+    "/institutes/{instituteId}/feePayments/{paymentId}": {
+      "schema": { "$ref": "FeePayment" },
+      "description": "Externally collected fee payments and receipts."
+    },
+    "/institutes/{instituteId}/homework/{homeworkId}": {
+      "schema": { "$ref": "Homework" },
+      "description": "Batch homework assignments."
+    },
+    "/institutes/{instituteId}/studyMaterials/{materialId}": {
+      "schema": { "$ref": "StudyMaterial" },
+      "description": "Study material links and notes."
+    },
+    "/institutes/{instituteId}/exams/{examId}": {
+      "schema": { "$ref": "Examination" },
+      "description": "Examinations assigned to batches."
+    },
+    "/institutes/{instituteId}/examMarks/{markId}": {
+      "schema": { "$ref": "ExamMark" },
+      "description": "Student exam marks gated on published status for parents."
+    },
+    "/institutes/{instituteId}/timetableSlots/{slotId}": {
+      "schema": { "$ref": "TimetableSlot" },
+      "description": "Timetable slots and breaks."
+    },
+    "/institutes/{instituteId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "CalendarEvent" },
+      "description": "Academic calendar events and holidays."
+    },
+    "/institutes/{instituteId}/announcements/{announcementId}": {
+      "schema": { "$ref": "Announcement" },
+      "description": "Institute announcements and emergency circulars."
+    },
+    "/institutes/{instituteId}/parentQueries/{queryId}": {
+      "schema": { "$ref": "ParentQuery" },
+      "description": "Parent-teacher queries and admin feedback."
+    },
+    "/institutes/{instituteId}/enquiries/{enquiryId}": {
+      "schema": { "$ref": "Enquiry" },
+      "description": "Admission enquiries."
+    },
+    "/institutes/{instituteId}/smsQueue/{smsId}": {
+      "schema": { "$ref": "SmsMessage" },
+      "description": "SMS drafts, approvals, and delivery logs."
+    },
+    "/institutes/{instituteId}/auditLogs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Append-only institute audit log."
+    },
+    "/planRequests/{requestId}": {
+      "schema": { "$ref": "PlanRequest" },
+      "description": "Subscription upgrade requests reviewed by Super Admin."
+    }
+  }
+}
